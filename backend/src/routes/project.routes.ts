@@ -12,6 +12,7 @@ import {
   updateProjectSchema,
 } from "../validators/project.validators";
 import * as projectController from "../controllers/project.controller";
+import { router as taskRouter } from './task.routes';
 
 export const router = Router();
 
@@ -52,5 +53,5 @@ router.delete(
   validateParams(projectMemberParamsSchema),
   projectController.removeProjectMember,
 );
-
+router.use('/:id/tasks', taskRouter);
 export default router;
