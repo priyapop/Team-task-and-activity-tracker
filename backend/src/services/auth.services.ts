@@ -3,6 +3,7 @@ import { Prisma } from '../generated/prisma/client';
 import type { LoginInput, RegisterInput } from '../validators/auth.validators';
 import {prisma} from '../config/prisma'
 import { ApiError } from '../utils/ApiError';
+import { signAccessToken } from '../utils/jwt';
 
 export async function register(input: RegisterInput) {
   const email = input.email.trim().toLowerCase();
@@ -53,10 +54,30 @@ export async function login(input: LoginInput){
     }
     
     return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    createdAt: user.createdAt,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        createdAt: user.createdAt,
+      },
+      accessToken: signAccessToken(user.id),
   };
+}
+
+export async function getCurrentUser(userId: number){
+    const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      createdAt: true,}
+    })
+  if (!user) {
+    throw new ApiError(404, 'User not found');
+  }
+
+  return user;
 }
